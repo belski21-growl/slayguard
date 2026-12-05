@@ -21,9 +21,25 @@
       --accent-soft: #CCFBF1; --input-bg: #FFFFFF;
       --go-bg: #DCFCE7; --caution-bg: #FEF3C7; --hold-bg: #FEE2E2;
     }
+    body::before {
+      background:
+        radial-gradient(640px 420px at 12% -4%, rgba(13, 148, 136, .12), transparent 62%),
+        radial-gradient(720px 520px at 88% 32%, rgba(2, 132, 199, .10), transparent 60%),
+        radial-gradient(560px 480px at 50% 108%, rgba(13, 148, 136, .08), transparent 62%),
+        linear-gradient(rgba(15, 27, 45, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 27, 45, .05) 1px, transparent 1px);
+      background-size: auto, auto, auto, 44px 44px, 44px 44px; }
   }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); max-width: 880px; margin: 0 auto; padding: 2rem 1rem 3rem; line-height: 1.6; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); max-width: 880px; margin: 0 auto; padding: 2rem 1rem 3rem; line-height: 1.6; position: relative; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(640px 420px at 12% -4%, rgba(45, 212, 191, .16), transparent 62%),
+      radial-gradient(720px 520px at 88% 32%, rgba(56, 189, 248, .12), transparent 60%),
+      radial-gradient(560px 480px at 50% 108%, rgba(45, 212, 191, .10), transparent 62%),
+      linear-gradient(rgba(148, 163, 184, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, .055) 1px, transparent 1px);
+    background-size: auto, auto, auto, 44px 44px, 44px 44px; }
   h1 { font-size: 2rem; font-weight: 800; line-height: 1.2; margin: 0 0 .5rem; }
   h2 { font-size: 1.05rem; font-weight: 700; margin: 2rem 0 .8rem; }
   h3 { font-size: 1rem; font-weight: 700; margin: 1.4rem 0 .5rem; }
@@ -32,7 +48,7 @@
   .sub { color: var(--muted); margin: 0 0 1.2rem; font-size: 1.05rem; }
   .trust { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 1.2rem; padding: 0; list-style: none; }
   .trust li { font-size: .85rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: .25rem .75rem; }
-  .audit-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+  .audit-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: 0 0 0 1px rgba(45, 212, 191, .08), 0 10px 36px rgba(0, 0, 0, .35); }
   form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0; }
   input[type=text] { flex: 1; min-width: 240px; padding: .7rem .8rem; font-size: 1rem; font-family: inherit; color: var(--text); background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; }
   input[type=text]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -57,7 +73,7 @@
   .HOLD { background: var(--hold-bg); color: var(--hold); }
   .verdict-meaning { font-weight: 600; margin: .2rem 0 .8rem; }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; margin: .6rem 0; }
-  .high { border-left: 6px solid var(--hold); } .medium { border-left: 6px solid var(--caution); } .low { border-left: 6px solid var(--info); } .info { border-left: 6px solid var(--muted); }
+  .card.high { border-left: 6px solid var(--hold); } .card.medium { border-left: 6px solid var(--caution); } .card.low { border-left: 6px solid var(--info); } .card.info { border-left: 6px solid var(--muted); }
   .sev { font-size: .75rem; text-transform: uppercase; font-weight: 700; color: var(--muted); }
   .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1.1rem; margin: .8rem 0; color: var(--text); font-size: .92rem; overflow-wrap: anywhere; }
   .meta div { overflow-wrap: anywhere; }
@@ -66,10 +82,35 @@
   .owner-box h3 { margin: 0 0 .4rem; color: var(--accent); }
   .owner-box p { margin: .35rem 0; }
   .howto-note { color: var(--muted); font-size: .92rem; }
+  .example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+  .example-card { display: block; height: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; color: var(--text); text-decoration: none; }
+  .example-card:hover, .example-card:focus-visible { border-color: var(--accent); outline: none; }
+  .example-card .top { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+  .example-card .name { font-weight: 800; font-size: 1.05rem; }
+  .example-card .score-big { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+  .example-card .chain { display: block; color: var(--muted); font-size: .9rem; margin: .35rem 0 0; }
+  .example-card .desc { display: block; margin: .55rem 0 0; color: var(--muted); font-size: .92rem; }
+  .example-card code { display: block; margin-top: .5rem; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+  .example-card .cta { display: inline-block; margin-top: .7rem; color: var(--accent); font-weight: 700; font-size: .92rem; }
+  .bands { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+  .bands li { display: flex; gap: .8rem; align-items: baseline; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .9rem; flex-wrap: wrap; }
+  .bands .range { color: var(--muted); font-size: .9rem; font-weight: 700; }
+  .bands p { margin: 0; color: var(--muted); font-size: .92rem; flex-basis: 100%; }
+  .costs { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
+  .costs li { display: flex; justify-content: space-between; gap: .8rem; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: .55rem .8rem; font-size: .92rem; }
+  .costs .pts { font-weight: 800; white-space: nowrap; }
+  .costs .pts.high { color: var(--hold); } .costs .pts.medium { color: var(--caution); } .costs .pts.low { color: var(--info); }
+  .faq details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .95rem; margin: .55rem 0; }
+  .faq summary { font-weight: 700; cursor: pointer; }
+  .faq p { margin: .5rem 0 0; color: var(--muted); font-size: .94rem; }
+  footer { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
+  footer a { color: var(--accent); }
+  footer p { margin: .3rem 0; }
   @media (max-width: 640px) {
     body { padding: 1.2rem .9rem 2.5rem; }
     h1 { font-size: 1.6rem; }
     .steps { grid-template-columns: 1fr; }
+    .example-grid { grid-template-columns: 1fr; }
     .meta { grid-template-columns: 1fr; }
     .verdict-hero .score { font-size: 2.4rem; }
     form { flex-direction: column; }
@@ -111,6 +152,57 @@
   </ol>
   <p class="howto-note">SlayGuard never asks for your wallet or private key.</p>
 </section>
+<section aria-label="Example audits">
+  <h2>Example audits</h2>
+  <ul class="example-grid">
+    <li><a class="example-card" href="/?address=0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c&amp;chain=bsc">
+      <span class="top"><span class="name">WBNB</span><span class="score-big">100/100</span></span>
+      <span class="verdict GO">GO</span>
+      <span class="chain">BNB Chain (BSC)</span>
+      <span class="desc">0 findings. No risky functions found in the bytecode.</span>
+      <code>0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c</code>
+      <span class="cta">Run this audit</span>
+    </a></li>
+    <li><a class="example-card" href="/?address=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48&amp;chain=eth">
+      <span class="top"><span class="name">USDC</span><span class="score-big">75/100</span></span>
+      <span class="verdict CAUTION">CAUTION</span>
+      <span class="chain">Ethereum</span>
+      <span class="desc">1 finding: proxy upgrade (selector 0x3659cfe6), 25 points. The proxy logic can be fully replaced, so check who the owner is.</span>
+      <code>0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48</code>
+      <span class="cta">Run this audit</span>
+    </a></li>
+  </ul>
+</section>
+<section aria-label="How scoring works">
+  <h2>How scoring works</h2>
+  <p class="howto-note">Every contract starts at 100 points. Each finding subtracts points, and the final score decides the verdict.</p>
+  <ul class="bands">
+    <li><span class="verdict GO">GO</span><span class="range">80-100</span><p>Safe to interact with under normal conditions. No high-risk findings.</p></li>
+    <li><span class="verdict CAUTION">CAUTION</span><span class="range">55-79</span><p>Usable, but check the findings first. Do not approve unlimited spending until you understand who controls this contract.</p></li>
+    <li><span class="verdict HOLD">HOLD</span><span class="range">0-54</span><p>Do not interact. A serious risk was found, or this is not a contract at all.</p></li>
+  </ul>
+  <h3>What each finding costs</h3>
+  <ul class="costs">
+    <li><span>Proxy upgrade (upgradeTo, selector 0x3659cfe6)</span><span class="pts high">-25 pts (high)</span></li>
+    <li><span>Supply almost exhausted (99% or more minted)</span><span class="pts high">-20 pts (high)</span></li>
+    <li><span>Proxy contract (EIP-1967 implementation slot set)</span><span class="pts medium">-15 pts (medium)</span></li>
+    <li><span>Pause, metadata change, or withdraw</span><span class="pts medium">-10 pts each (medium)</span></li>
+    <li><span>Mint function</span><span class="pts low">-5 pts (low), -10 if no owner is detected</span></li>
+  </ul>
+  <p class="howto-note">A wallet address with no bytecode scores 0 and HOLD. A clean contract with no findings keeps 100 points.</p>
+</section>
+<section class="faq" aria-label="Frequently asked questions">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Do I need a wallet to use SlayGuard?</summary><p>No. SlayGuard is read-only. Paste a contract address, pick a chain, and run the audit. It never asks to connect a wallet, never asks for a private key, and never spends gas.</p></details>
+  <details><summary>Is this financial advice?</summary><p>No. SlayGuard is an automated scanner. It reads public on-chain data and scores what it finds. It is not financial advice, and it does not replace your own research.</p></details>
+  <details><summary>Where does the data come from?</summary><p>Public RPC endpoints for BNB Chain and Ethereum. SlayGuard reads the deployed bytecode and on-chain state: name, symbol, total supply, owner, and proxy implementation.</p></details>
+  <details><summary>Is the AI explanation required?</summary><p>No. An optional LLM explains the findings in plain English when a key is configured. Without it, SlayGuard shows a heuristic explanation instead, and the audit still works fully.</p></details>
+</section>
+<footer>
+  <p><b>SlayGuard AI</b> - Check a contract before you click.</p>
+  <p>Not financial advice. SlayGuard is an automated scanner, not an audit firm. Data comes from public RPC endpoints at audit time.</p>
+  <p><a href="https://github.com/belski21-growl/slayguard">github.com/belski21-growl/slayguard</a></p>
+</footer>
 <script>
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
