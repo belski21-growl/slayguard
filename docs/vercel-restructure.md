@@ -104,7 +104,8 @@ deploy, no Devpost submit.
 
 ## Push
 
-HEAD baru: (diisi setelah push; lihat laporan koordinator).
+HEAD baru: `bd7ee1b` ("Vercel native routing: per-route api functions +
+public/, no rewrites"), terverifikasi via `git ls-remote origin main`.
 Vercel redeploys automatically from main. Parent verifies live:
 https://slayguard.vercel.app/ (200, R2 UI),
 https://slayguard.vercel.app/health (200 {"ok": true}),
