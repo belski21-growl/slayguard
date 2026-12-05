@@ -5,61 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SlayGuard AI: Check a Contract Before You Click</title>
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #0A1120; --panel: #101B30; --panel-2: #16233A; --border: #1E2D47;
+    --text: #E6EDF7; --muted: #93A4BC; --accent: #2DD4BF; --accent-ink: #0A1120;
+    --accent-soft: #134E4A; --input-bg: #0A1120;
+    --go: #22C55E; --go-bg: #0C2B1A; --caution: #F59E0B; --caution-bg: #33270A;
+    --hold: #EF4444; --hold-bg: #3A1414; --info: #38BDF8;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #F4F6F9; --panel: #FFFFFF; --panel-2: #EEF2F7; --border: #D8DEE8;
+      --text: #0F1B2D; --muted: #5A6B84; --accent: #0D9488; --accent-ink: #FFFFFF;
+      --accent-soft: #CCFBF1; --input-bg: #FFFFFF;
+      --go-bg: #DCFCE7; --caution-bg: #FEF3C7; --hold-bg: #FEE2E2;
+    }
+  }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  h1 { font-size: 1.7rem; margin-bottom: .2rem; } h1 span { color: #d6336c; }
-  .sub { color: gray; margin-top: 0; }
-  form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
-  input[type=text] { flex: 1; min-width: 240px; padding: .65rem; font-size: 1rem; border: 1px solid #adb5bd; border-radius: 6px; }
-  select, button { padding: .65rem .9rem; font-size: 1rem; border-radius: 6px; }
-  button { background: #d6336c; color: #fff; border: 0; cursor: pointer; }
-  button:hover { background: #c2255c; }
-  .examples { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 1rem; }
-  .examples button { background: transparent; color: #1971c2; border: 1px solid #1971c2; padding: .35rem .7rem; font-size: .9rem; }
-  .examples button:hover { background: #e7f5ff; }
-  .verdict { font-size: 1.4rem; font-weight: 800; padding: .6rem 1rem; border-radius: 8px; display: inline-block; }
-  .GO { background: #d3f9d8; color: #2b8a3e; } .CAUTION { background: #fff3bf; color: #866e00; } .HOLD { background: #ffc9c9; color: #c92a2a; }
-  .score { font-size: 2rem; font-weight: 800; margin-left: .5rem; }
-  .verdict-line { margin: .8rem 0 .4rem; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); max-width: 880px; margin: 0 auto; padding: 2rem 1rem 3rem; line-height: 1.6; }
+  h1 { font-size: 2rem; font-weight: 800; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.05rem; font-weight: 700; margin: 2rem 0 .8rem; }
+  h3 { font-size: 1rem; font-weight: 700; margin: 1.4rem 0 .5rem; }
+  .hero { padding: .5rem 0 0; }
+  .hero .shield { font-size: 2rem; }
+  .sub { color: var(--muted); margin: 0 0 1.2rem; font-size: 1.05rem; }
+  .trust { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+  .trust li { font-size: .85rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: .25rem .75rem; }
+  .audit-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0; }
+  input[type=text] { flex: 1; min-width: 240px; padding: .7rem .8rem; font-size: 1rem; font-family: inherit; color: var(--text); background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  select, button { padding: .7rem .9rem; font-size: 1rem; font-family: inherit; border-radius: 8px; }
+  select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  button[type=submit] { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 700; cursor: pointer; }
+  button[type=submit]:hover { filter: brightness(1.1); }
+  .examples { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .8rem 0 0; }
+  .examples button { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: .35rem .7rem; font-size: .9rem; cursor: pointer; }
+  .examples button:hover { background: var(--accent-soft); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 0; padding: 0; list-style: none; }
+  .steps li { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1rem; }
+  .steps .num { display: inline-block; width: 1.6rem; height: 1.6rem; line-height: 1.6rem; text-align: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: .9rem; margin-bottom: .4rem; }
+  .steps b { display: block; margin-bottom: .2rem; }
+  .steps p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .loading { color: var(--muted); }
+  .verdict-hero { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.4rem; margin: 1.2rem 0 .8rem; display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+  .verdict-hero .score { font-size: 3rem; font-weight: 800; line-height: 1; }
+  .verdict { font-size: 1.25rem; font-weight: 800; padding: .45rem .9rem; border-radius: 999px; display: inline-block; }
+  .GO { background: var(--go-bg); color: var(--go); }
+  .CAUTION { background: var(--caution-bg); color: var(--caution); }
+  .HOLD { background: var(--hold-bg); color: var(--hold); }
   .verdict-meaning { font-weight: 600; margin: .2rem 0 .8rem; }
-  .card { border: 1px solid #ccc; border-radius: 8px; padding: .8rem 1rem; margin: .6rem 0; }
-  .high { border-left: 6px solid #c92a2a; } .medium { border-left: 6px solid #f08c00; } .low { border-left: 6px solid #1971c2; } .info { border-left: 6px solid #868e96; }
-  .sev { font-size: .75rem; text-transform: uppercase; font-weight: 700; }
-  .meta { color: gray; font-size: .9rem; } .muted { color: gray; font-size: .85rem; }
-  .owner-box { border: 2px solid #1971c2; background: #e7f5ff; border-radius: 8px; padding: .9rem 1rem; margin: .8rem 0; }
-  .owner-box h3 { margin: 0 0 .4rem; color: #1864ab; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; margin: .6rem 0; }
+  .high { border-left: 6px solid var(--hold); } .medium { border-left: 6px solid var(--caution); } .low { border-left: 6px solid var(--info); } .info { border-left: 6px solid var(--muted); }
+  .sev { font-size: .75rem; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1.1rem; margin: .8rem 0; color: var(--text); font-size: .92rem; overflow-wrap: anywhere; }
+  .meta div { overflow-wrap: anywhere; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .owner-box { border: 1px solid var(--accent); background: var(--panel-2); border-radius: 10px; padding: .9rem 1.1rem; margin: .8rem 0; }
+  .owner-box h3 { margin: 0 0 .4rem; color: var(--accent); }
   .owner-box p { margin: .35rem 0; }
-  @media (prefers-color-scheme: dark) {
-    .owner-box { background: #0c2d48; border-color: #4dabf7; }
-    .owner-box h3 { color: #74c0fc; }
-    input[type=text] { background: #212529; color: #f1f3f5; }
-  }
-  @media (max-width: 560px) {
-    body { margin: 1rem auto; }
-    h1 { font-size: 1.4rem; }
-    .score { font-size: 1.6rem; }
+  .howto-note { color: var(--muted); font-size: .92rem; }
+  @media (max-width: 640px) {
+    body { padding: 1.2rem .9rem 2.5rem; }
+    h1 { font-size: 1.6rem; }
+    .steps { grid-template-columns: 1fr; }
+    .meta { grid-template-columns: 1fr; }
+    .verdict-hero .score { font-size: 2.4rem; }
     form { flex-direction: column; }
-    input[type=text], select, button { width: 100%; }
+    input[type=text], select, button[type=submit] { width: 100%; }
   }
-  pre { background: #f1f3f5; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+  pre { background: var(--panel-2); padding: .8rem; overflow-x: auto; border-radius: 6px; }
 </style>
 </head>
 <body>
-<h1>🛡️ SlayGuard <span>AI</span></h1>
-<p class="sub">Check the safety of an EVM smart contract <b>before</b> you mint, approve, or buy. Read-only, no wallet, no gas.</p>
-<form id="f">
-  <input type="text" id="addr" placeholder="0x... contract address" required minlength="42" maxlength="42">
-  <select id="chain"><option value="bsc">BNB Chain (BSC)</option><option value="eth">Ethereum</option></select>
-  <button type="submit">Audit</button>
-</form>
-<div class="examples">
-  <span class="muted">Try:</span>
-  <button type="button" data-addr="0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c" data-chain="bsc">WBNB on BSC (GO)</button>
-  <button type="button" data-addr="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" data-chain="eth">USDC on Ethereum (CAUTION)</button>
-</div>
+<header class="hero">
+  <div class="shield" aria-hidden="true">&#128737;</div>
+  <h1>SlayGuard AI</h1>
+  <p class="sub">Check the safety of an EVM smart contract <b>before</b> you mint, approve, or buy. Read-only, no wallet, no gas.</p>
+  <ul class="trust">
+    <li>Read-only check</li>
+    <li>No wallet needed</li>
+    <li>No gas spent</li>
+  </ul>
+  <div class="audit-panel">
+    <form id="f">
+      <input type="text" id="addr" placeholder="0x... contract address" required minlength="42" maxlength="42">
+      <select id="chain"><option value="bsc">BNB Chain (BSC)</option><option value="eth">Ethereum</option></select>
+      <button type="submit">Audit</button>
+    </form>
+    <div class="examples">
+      <span class="muted">Try:</span>
+      <button type="button" data-addr="0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c" data-chain="bsc">WBNB on BSC (GO)</button>
+      <button type="button" data-addr="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" data-chain="eth">USDC on Ethereum (CAUTION)</button>
+    </div>
+  </div>
+</header>
 <div id="out"></div>
-<p class="muted">How it works: SlayGuard reads the contract bytecode and on-chain state from public RPC endpoints, scans for risky functions (pause, mint, upgrade, withdraw, metadata changes), and scores the contract 0-100. An optional LLM explains the findings in plain English. SlayGuard never asks for your wallet or private key.</p>
+<section aria-label="How it works">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><span class="num">1</span><b>Read the bytecode</b><p>SlayGuard reads the contract bytecode and on-chain state from public RPC endpoints.</p></li>
+    <li><span class="num">2</span><b>Scan risky functions</b><p>It scans for risky functions: pause, mint, upgrade, withdraw, and metadata changes.</p></li>
+    <li><span class="num">3</span><b>Score and explain</b><p>It scores the contract 0-100, and an optional LLM explains the findings in plain English.</p></li>
+  </ol>
+  <p class="howto-note">SlayGuard never asks for your wallet or private key.</p>
+</section>
 <script>
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -77,7 +128,7 @@ document.querySelectorAll('.examples button').forEach(b => {
 $('#f').onsubmit = async e => {
   e.preventDefault();
   const out = $('#out');
-  out.innerHTML = '<p>Auditing on-chain... (reading bytecode and state, about 5-15 seconds)</p>';
+  out.innerHTML = '<p class="loading">Auditing on-chain... (reading bytecode and state, about 5-15 seconds)</p>';
   try {
     const r = await fetch('/api/audit', { method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ address: $('#addr').value.trim(), chain: $('#chain').value }) });
@@ -93,7 +144,7 @@ $('#f').onsubmit = async e => {
         <p>Example: <b>USDC, a fully legitimate stablecoin, has pause, mint, and upgrade powers</b>, so it scores CAUTION here. A CAUTION verdict does not mean "this is a scam". It means: <b>check who the owner is before you interact</b>. A known, trusted owner (or a multisig) is very different from an unknown wallet.</p>
       </div>` : '';
     out.innerHTML = `
-      <p class="verdict-line"><span class="verdict ${d.verdict}">${d.verdict}</span> <span class="score">${d.score}/100</span></p>
+      <div class="verdict-hero"><span class="verdict ${d.verdict}">${d.verdict}</span> <span class="score">${d.score}/100</span></div>
       <p class="verdict-meaning">${MEANING[d.verdict] || ''}</p>
       <div class="card"><b>AI explanation (${d.explanation_mode === 'llm' ? 'LLM' : 'heuristic'}):</b><br>${d.explanation}</div>
       ${ownerBox}

@@ -53,5 +53,9 @@ def _template(result):
     else:
         s = (f"Score {result['score']}/100, HOLD. There is a serious risk in the "
              "findings below. Do not mint or approve anything until the risk is clear.")
-    s += " Next step: check the owner and the risky functions above; if the owner is unknown, do not proceed."
+    if n == 0:
+        s += (" Next step: no risky functions were found, so there is nothing "
+              "to check above; standard precautions still apply.")
+    else:
+        s += " Next step: check the owner and the risky functions above; if the owner is unknown, do not proceed."
     return s
