@@ -56,7 +56,7 @@ Results verified 5 Dec 2026: unit tests **5/5 PASS**; live end-to-end **4/4 PASS
 - `app.py`: Python standard library HTTP server, serves the UI and the `/api/audit` endpoint. Binds `0.0.0.0:$PORT`.
 - `analyzer.py`: reads on-chain data from public RPC endpoints, analyzes bytecode, scores the contract.
 - `llm.py`: OpenAI-compatible LLM adapter (key from env) plus template fallback.
-- `static/index.html`: single-page UI (English, responsive, one-screen verdict).
+- `public/index.html`: single-page UI (English, responsive, one-screen verdict). Vercel serves it directly from `public/`; the local server serves the same file.
 - `tests/`: unit tests plus live end-to-end test.
 - `render.yaml`: Render free tier deployment config.
 
