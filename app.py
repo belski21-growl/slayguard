@@ -3,6 +3,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 from analyzer import analyze
 from llm import explain
@@ -24,9 +25,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html"):
             self._send(200, (STATIC / "index.html").read_bytes(), "text/html")
-        elif self.path == "/health":
+        elif path == "/health":
             self._send(200, json.dumps({"ok": True}))
         else:
             self._send(404, json.dumps({"error": "not found"}))
@@ -44,6 +46,11 @@ class Handler(BaseHTTPRequestHandler):
             text, mode = explain(result)
             result["explanation"] = text
             result["explanation_mode"] = mode
+            # JS numbers lose precision above 2**53; send huge ints as strings
+            # so the UI shows the exact supply instead of scientific notation.
+            for k, v in (result.get("meta") or {}).items():
+                if isinstance(v, int) and abs(v) > 2 ** 53:
+                    result["meta"][k] = str(v)
             self._send(200, json.dumps(result))
         except ValueError as e:
             self._send(400, json.dumps({"error": str(e)}))
