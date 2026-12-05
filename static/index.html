@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlayGuard AI — Check a Contract Before You Click</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.7rem; margin-bottom: .2rem; } h1 span { color: #d6336c; }
+  .sub { color: gray; margin-top: 0; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+  input[type=text] { flex: 1; min-width: 240px; padding: .65rem; font-size: 1rem; border: 1px solid #adb5bd; border-radius: 6px; }
+  select, button { padding: .65rem .9rem; font-size: 1rem; border-radius: 6px; }
+  button { background: #d6336c; color: #fff; border: 0; cursor: pointer; }
+  button:hover { background: #c2255c; }
+  .examples { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 1rem; }
+  .examples button { background: transparent; color: #1971c2; border: 1px solid #1971c2; padding: .35rem .7rem; font-size: .9rem; }
+  .examples button:hover { background: #e7f5ff; }
+  .verdict { font-size: 1.4rem; font-weight: 800; padding: .6rem 1rem; border-radius: 8px; display: inline-block; }
+  .GO { background: #d3f9d8; color: #2b8a3e; } .CAUTION { background: #fff3bf; color: #866e00; } .HOLD { background: #ffc9c9; color: #c92a2a; }
+  .score { font-size: 2rem; font-weight: 800; margin-left: .5rem; }
+  .verdict-line { margin: .8rem 0 .4rem; }
+  .verdict-meaning { font-weight: 600; margin: .2rem 0 .8rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: .8rem 1rem; margin: .6rem 0; }
+  .high { border-left: 6px solid #c92a2a; } .medium { border-left: 6px solid #f08c00; } .low { border-left: 6px solid #1971c2; } .info { border-left: 6px solid #868e96; }
+  .sev { font-size: .75rem; text-transform: uppercase; font-weight: 700; }
+  .meta { color: gray; font-size: .9rem; } .muted { color: gray; font-size: .85rem; }
+  .owner-box { border: 2px solid #1971c2; background: #e7f5ff; border-radius: 8px; padding: .9rem 1rem; margin: .8rem 0; }
+  .owner-box h3 { margin: 0 0 .4rem; color: #1864ab; }
+  .owner-box p { margin: .35rem 0; }
+  @media (prefers-color-scheme: dark) {
+    .owner-box { background: #0c2d48; border-color: #4dabf7; }
+    .owner-box h3 { color: #74c0fc; }
+    input[type=text] { background: #212529; color: #f1f3f5; }
+  }
+  @media (max-width: 560px) {
+    body { margin: 1rem auto; }
+    h1 { font-size: 1.4rem; }
+    .score { font-size: 1.6rem; }
+    form { flex-direction: column; }
+    input[type=text], select, button { width: 100%; }
+  }
+  pre { background: #f1f3f5; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>🛡️ SlayGuard <span>AI</span></h1>
+<p class="sub">Check the safety of an EVM smart contract <b>before</b> you mint, approve, or buy. Read-only, no wallet, no gas.</p>
+<form id="f">
+  <input type="text" id="addr" placeholder="0x... contract address" required minlength="42" maxlength="42">
+  <select id="chain"><option value="bsc">BNB Chain (BSC)</option><option value="eth">Ethereum</option></select>
+  <button type="submit">Audit</button>
+</form>
+<div class="examples">
+  <span class="muted">Try:</span>
+  <button type="button" data-addr="0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c" data-chain="bsc">WBNB on BSC (GO)</button>
+  <button type="button" data-addr="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" data-chain="eth">USDC on Ethereum (CAUTION)</button>
+</div>
+<div id="out"></div>
+<p class="muted">How it works: SlayGuard reads the contract bytecode and on-chain state from public RPC endpoints, scans for risky functions (pause, mint, upgrade, withdraw, metadata changes), and scores the contract 0-100. An optional LLM explains the findings in plain English. SlayGuard never asks for your wallet or private key.</p>
+<script>
+const $ = s => document.querySelector(s);
+const MEANING = {
+  GO: 'Safe to interact with under normal conditions. No high-risk findings.',
+  CAUTION: 'Usable, but check the findings first. Do not approve unlimited spending until you understand who controls this contract.',
+  HOLD: 'Do not interact. A serious risk was found, or this is not a contract at all.'
+};
+const OWNER_KEYWORDS = ['pause', 'mint', 'upgrade', 'proxy', 'withdraw', 'metadata', 'owner'];
+document.querySelectorAll('.examples button').forEach(b => {
+  b.onclick = () => { $('#addr').value = b.dataset.addr; $('#chain').value = b.dataset.chain; $('#f').requestSubmit(); };
+});
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('#out');
+  out.innerHTML = '<p>Auditing on-chain... (reading bytecode and state, about 5-15 seconds)</p>';
+  try {
+    const r = await fetch('/api/audit', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ address: $('#addr').value.trim(), chain: $('#chain').value }) });
+    const d = await r.json();
+    if (!r.ok) { out.innerHTML = `<div class="card high"><b>Error:</b> ${d.error}</div>`; return; }
+    const meta = Object.entries(d.meta || {}).map(([k,v]) => `<div><b>${k}:</b> ${v}</div>`).join('');
+    const finds = (d.findings || []).map(f => `<div class="card ${f.severity}"><span class="sev">${f.severity} -${f.points} pts</span><br><b>${f.title}</b><br>${f.detail}</div>`).join('') || '<p>No findings.</p>';
+    const hasOwnerPower = (d.findings || []).some(f => OWNER_KEYWORDS.some(k => (f.title + ' ' + f.detail).toLowerCase().includes(k)));
+    const ownerBox = hasOwnerPower ? `
+      <div class="owner-box">
+        <h3>What does "owner power" mean?</h3>
+        <p><b>Owner power is a capability, not proof of fraud.</b> Functions like pause, mint, or upgrade let the contract owner change how the contract behaves. That power can be used for good (fixing a bug, freezing stolen funds) or for bad (freezing your tokens, minting unlimited supply).</p>
+        <p>Example: <b>USDC, a fully legitimate stablecoin, has pause, mint, and upgrade powers</b>, so it scores CAUTION here. A CAUTION verdict does not mean "this is a scam". It means: <b>check who the owner is before you interact</b>. A known, trusted owner (or a multisig) is very different from an unknown wallet.</p>
+      </div>` : '';
+    out.innerHTML = `
+      <p class="verdict-line"><span class="verdict ${d.verdict}">${d.verdict}</span> <span class="score">${d.score}/100</span></p>
+      <p class="verdict-meaning">${MEANING[d.verdict] || ''}</p>
+      <div class="card"><b>AI explanation (${d.explanation_mode === 'llm' ? 'LLM' : 'heuristic'}):</b><br>${d.explanation}</div>
+      ${ownerBox}
+      <div class="meta">${meta}</div>
+      <h3>Findings (${(d.findings||[]).length})</h3>${finds}
+      <p class="muted">SlayGuard is not financial advice. Always do your own research, this verdict comes from public on-chain data at audit time.</p>`;
+  } catch (err) { out.innerHTML = `<div class="card high"><b>Error:</b> ${err}</div>`; }
+};
+</script>
+</body>
+</html>
