@@ -1,4 +1,4 @@
-# SlayGuard AI — SLAY HACKS 2026
+# SlayGuard AI: SLAY HACKS 2026
 
 **An AI copilot that checks the safety of an EVM smart contract before you interact with it (mint / approve / buy).**
 Paste a contract address, SlayGuard reads on-chain state and analyzes the bytecode, then gives you a verdict
@@ -53,12 +53,12 @@ Results verified 5 Dec 2026: unit tests **5/5 PASS**; live end-to-end **4/4 PASS
 
 ## Architecture
 
-- `app.py` — Python standard library HTTP server, serves the UI and the `/api/audit` endpoint. Binds `0.0.0.0:$PORT`.
-- `analyzer.py` — reads on-chain data from public RPC endpoints, analyzes bytecode, scores the contract.
-- `llm.py` — OpenAI-compatible LLM adapter (key from env) plus template fallback.
-- `static/index.html` — single-page UI (English, responsive, one-screen verdict).
-- `tests/` — unit tests plus live end-to-end test.
-- `render.yaml` — Render free tier deployment config.
+- `app.py`: Python standard library HTTP server, serves the UI and the `/api/audit` endpoint. Binds `0.0.0.0:$PORT`.
+- `analyzer.py`: reads on-chain data from public RPC endpoints, analyzes bytecode, scores the contract.
+- `llm.py`: OpenAI-compatible LLM adapter (key from env) plus template fallback.
+- `static/index.html`: single-page UI (English, responsive, one-screen verdict).
+- `tests/`: unit tests plus live end-to-end test.
+- `render.yaml`: Render free tier deployment config.
 
 ## Limits
 

@@ -1,9 +1,9 @@
-"""SlayGuard AI — on-chain contract analyzer (read-only, no keys, no gas).
+"""SlayGuard AI - on-chain contract analyzer (read-only, no keys, no gas).
 
 Reads live state from public RPC endpoints and scans deployed bytecode for
 known function selectors, then scores the contract and returns findings.
 Selector values are well-known 4-byte constants (keccak of the signature);
-see SELECTORS. No web3 dependency — raw JSON-RPC via `requests`.
+see SELECTORS. No web3 dependency - raw JSON-RPC via `requests`.
 """
 import re
 
@@ -22,7 +22,7 @@ RPCS = {
     ],
 }
 
-# 4-byte selectors (keccak256(signature)[:4]) — standard, verifiable on 4byte.directory
+# 4-byte selectors (keccak256(signature)[:4]) - standard, verifiable on 4byte.directory
 SELECTORS = {
     "owner()": "8da5cb5b",
     "totalSupply()": "18160ddd",

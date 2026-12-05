@@ -1,4 +1,4 @@
-"""SlayGuard AI — stdlib HTTP server. Run: python3 app.py (port 8765)."""
+"""SlayGuard AI - stdlib HTTP server. Run: python3 app.py (port 8765)."""
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

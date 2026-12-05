@@ -1,4 +1,4 @@
-"""LLM explainer — OpenAI-compatible chat API, key ONLY from env.
+"""LLM explainer - OpenAI-compatible chat API, key ONLY from env.
 
 Env: SLAY_LLM_BASE_URL, SLAY_LLM_API_KEY, SLAY_LLM_MODEL.
 Without a key -> template fallback (labelled 'heuristic'), app still works fully.
@@ -10,7 +10,7 @@ import requests
 
 
 def explain(result):
-    """Return (text, mode) — mode 'llm' or 'heuristic'."""
+    """Return (text, mode) - mode 'llm' or 'heuristic'."""
     key = os.environ.get("SLAY_LLM_API_KEY", "").strip()
     base = os.environ.get("SLAY_LLM_BASE_URL", "").strip().rstrip("/")
     model = os.environ.get("SLAY_LLM_MODEL", "deepseek-v4.1-flash-free").strip()
