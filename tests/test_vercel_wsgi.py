@@ -60,6 +60,29 @@ print(f"GET /api/index.py?__path=/health -> {st} {body.decode()}")
 if st != 200 or json.loads(body).get("ok") is not True:
     fails.append("rewrite-health")
 
+# Production shape (live 404, 5 Des): PATH_INFO=/api/index WITHOUT .py,
+# __path must still win whatever PATH_INFO looks like.
+st, ct, body = get("/api/index?__path=/")
+print(f"GET /api/index?__path=/ -> {st} {ct} {len(body)} bytes")
+if st != 200 or b"SlayGuard" not in body:
+    fails.append("prod-root")
+
+st, ct, body = get("/api/index?__path=/health")
+print(f"GET /api/index?__path=/health -> {st} {body.decode()}")
+if st != 200 or json.loads(body).get("ok") is not True:
+    fails.append("prod-health")
+
+st, ct, body = get("/api/index.py?__path=/health")
+print(f"GET /api/index.py?__path=/health -> {st} {body.decode()}")
+if st != 200 or json.loads(body).get("ok") is not True:
+    fails.append("prod-health-py")
+
+# Function path itself, no __path at all -> site root.
+st, ct, body = get("/api/index")
+print(f"GET /api/index -> {st} {ct} {len(body)} bytes")
+if st != 200 or b"SlayGuard" not in body:
+    fails.append("prod-root-noquery")
+
 st, r, dt = post("/api/audit", {"address": WBNB, "chain": "bsc"})
 print(f"POST /api/audit WBNB -> {st} verdict={r.get('verdict')} "
       f"score={r.get('score')} mode={r.get('explanation_mode')} "
@@ -85,6 +108,13 @@ print(f"POST rewrite-shape WBNB -> {st} verdict={r.get('verdict')} "
       f"score={r.get('score')} time={dt:.2f}s")
 if not (r.get("verdict") == "GO" and r.get("score") == 100):
     fails.append("rewrite-audit")
+
+st, r, dt = post("/api/index?__path=/api/audit",
+                 {"address": WBNB, "chain": "bsc"})
+print(f"POST prod-shape WBNB -> {st} verdict={r.get('verdict')} "
+      f"score={r.get('score')} time={dt:.2f}s")
+if not (r.get("verdict") == "GO" and r.get("score") == 100):
+    fails.append("prod-audit")
 
 srv.shutdown()
 print("WSGI CHECK:", "SEMUA PASS" if not fails else f"GAGAL: {fails}")

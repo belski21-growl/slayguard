@@ -12,9 +12,10 @@ Routes:
 
 Path resolution: Vercel rewrites (see vercel.json) send every request to
 this file. Depending on the runtime, PATH_INFO is then either the original
-request path or this file's own path (/api/index.py); in the second case
-the original path arrives as the __path query parameter set by the
-rewrite, and this app reads it from there. Direct local runs via wsgiref
+request path or this file's own path (/api/index.py or /api/index); in the
+second case the original path arrives as the __path query parameter set by
+the rewrite, and this app reads it from there. __path wins whenever it is
+present, whatever PATH_INFO looks like. Direct local runs via wsgiref
 set PATH_INFO to the real path, so both shapes work.
 
 No API key is read from or written to any file here. llm.explain() reads
@@ -38,15 +39,19 @@ STATIC = ROOT / "static"
 
 
 def _resolve_path(environ):
-    path = environ.get("PATH_INFO") or "/"
-    if path.endswith(".py"):
-        # Request arrived via a Vercel rewrite: the original path is in
-        # the __path query parameter set by vercel.json.
-        qs = parse_qs(environ.get("QUERY_STRING") or "")
-        orig = (qs.get("__path") or [None])[0]
-        if orig:
-            path = orig
-        elif path.endswith("/api/index.py"):
+    # __path wins ALWAYS when present: it is the only trustworthy source
+    # of the original request path from the vercel.json rewrite, whatever
+    # shape PATH_INFO takes in production (/api/index.py or /api/index).
+    qs = parse_qs(environ.get("QUERY_STRING") or "")
+    orig = (qs.get("__path") or [None])[0]
+    if orig:
+        path = orig
+    else:
+        path = environ.get("PATH_INFO") or "/"
+        if path.startswith("/api/index"):
+            # Request hit the function file itself (/api/index, with or
+            # without .py) with no __path: that is the function path,
+            # not a route, so it means the site root.
             path = "/"
     if not path.startswith("/"):
         path = "/" + path
